@@ -44,3 +44,6 @@ mcp-traces/
 *~
 *.tmp
 .DS_Store
+
+# Local project handoff notes
+/progress.md

@@ -16,7 +16,15 @@
     "web_research",
     "ctx_expand",
     "ctx_reduce",
+    "outline",
     "todowrite",
-    "tool_search"
+    "visual_review",
+    "review_disputes",
+    "steer_subagent",
+    "get_subagent_result",
+    "SubagentWorkflow",
+    "Agent",
+    "build_visual_baseline",
+    "codemode"
   ]
 }
