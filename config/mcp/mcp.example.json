@@ -1,17 +1,25 @@
 {
-  "autoEnableCodemode": true,
+  "autoEnableCodemode": false,
   "mcpServers": {
+    "aoci": {
+      "command": "aoci",
+      "args": [
+        "mcp"
+      ]
+    },
     "playwright": {
-      "exposure": "codemode",
       "command": "npx",
       "args": [
         "-y",
         "@playwright/mcp@0.0.82",
-        "--extension"
+        "--browser",
+        "moz-firefox",
+        "--executable-path",
+        "/usr/bin/firefox",
+        "--headless",
+        "--isolated"
       ],
-      "env": {
-        "PLAYWRIGHT_MCP_EXECUTABLE_PATH": "/usr/bin/chromium"
-      }
+      "enabled": false
     }
   }
 }

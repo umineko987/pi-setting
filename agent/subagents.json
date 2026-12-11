@@ -1,5 +1,5 @@
 {
-  "maxConcurrent": 4,
+  "maxConcurrent": 10,
   "maxConcurrentNested": 2,
   "showModel": true
 }

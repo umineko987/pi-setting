@@ -1,0 +1,16 @@
+{
+  "autoRead": true,
+  "anchorGrepEnabled": true,
+  "copyMoveEnabled": false,
+  "replaceMatchEnabled": true,
+  "outlineEnabled": true,
+  "autoReadAll": "off",
+  "autoReadAllRequireGit": true,
+  "requirePath": false,
+  "strictInput": false,
+  "diffContextLines": 1,
+  "autoReadAllIgnore": [],
+  "disableOnModels": [],
+  "readOnDisabledModels": "vanilla",
+  "undoRetentionDays": 30
+}
