@@ -36,6 +36,11 @@
     }
   },
   "embedding": {
+    // 我日常开启了嵌入。要启用，请用下面四行替换 off 配置，并填入自己的服务信息。
+    // "provider": "openai-compatible",
+    // "endpoint": "https://example.com/v1",
+    // "model": "你的嵌入模型 ID",
+    // "api_key": "{env:MAGIC_CONTEXT_EMBEDDING_API_KEY}"
     "provider": "off"
   },
   "sidekick": {
