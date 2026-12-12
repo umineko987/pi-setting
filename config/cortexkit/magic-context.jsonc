@@ -1,6 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/cortexkit/magic-context/master/assets/magic-context.schema.json",
   "enabled": true,
+  "prompt_surface": {
+    "default": "light"
+  },
   "execute_threshold_percentage": 85,
   "todowrite": {
     "enabled": true,

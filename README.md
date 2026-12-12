@@ -32,7 +32,7 @@
 - **思考与重试**：[`settings.json`](agent/settings.json) 中默认思考等级为 `xhigh`，显示思考内容，并启用自动重试。
 - **子代理**：[`subagents.json`](agent/subagents.json) 将后台子代理并发上限设为 10、嵌套子代理并发上限设为 2；使用精简工具描述，并显示所用模型。
 - **只读子代理**：[`Explore`](agent/agents/Explore.md) 和 [`Plan`](agent/agents/Plan.md) 覆盖同名内置定义，默认只向模型提供 `read`、`grep`、`outline` 和 `bash`。Bash 的只读要求由提示词约束，不是文件系统沙箱。
-- **上下文管理**：[Magic Context](config/cortexkit/magic-context.jsonc) 启用会话压缩、恢复和待办覆盖层，执行阈值为 85%；同时开启持久记忆、自动搜索和自动提升。Git 提交索引、dreamer 和 sidekick 仍关闭。共享配置不启用 embedding；需要向量检索时请在本机配置服务和凭据。
+- **上下文管理**：[Magic Context](config/cortexkit/magic-context.jsonc) 对所有模型使用 `light` 预设，精简系统提示词和 `ctx_*` 工具及参数说明。启用会话压缩、恢复和待办覆盖层，执行阈值为 85%；同时开启持久记忆、自动搜索和自动提升。Git 提交索引、dreamer 和 sidekick 仍关闭。共享配置不启用 embedding；需要向量检索时请在本机配置服务和凭据。
 - **代码原则**：[`APPEND_SYSTEM.md`](agent/APPEND_SYSTEM.md) 要求保持最小 diff、测试只覆盖核心行为和必要回归风险，并禁止无实际用途的 Hash、Checksum 和 Fingerprint。
 
 ## Pi 插件
