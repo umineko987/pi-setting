@@ -7,9 +7,8 @@
     "replace": "direct",
     "replace_match": "direct",
     "insert": "direct",
-    "anchor_grep": "direct",
+    "grep": "direct",
     "undo_last_change": "codemode",
-    "push-task": "direct",
     "ask_user_question": "direct",
     "web_search": "codemode",
     "web_fetch": "codemode",
@@ -20,13 +19,10 @@
     "ctx_search": "deferred",
     "outline": "direct",
     "todowrite": "direct",
-    "visual_review": "direct",
-    "review_disputes": "direct",
     "steer_subagent": "deferred",
     "get_subagent_result": "deferred",
     "SubagentWorkflow": "deferred",
     "Agent": "direct",
-    "build_visual_baseline": "direct",
     "codemode": "direct"
   }
 }

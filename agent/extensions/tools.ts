@@ -23,7 +23,7 @@ interface ToolsState {
 }
 
 const GROUPS = [
-	{ id: "editing", hint: "file editing and undo", tools: ["read", "outline", "write", "replace", "replace_match", "insert", "undo_last_change"] },
+	{ id: "editing", hint: "file editing and undo", tools: ["read", "outline", "grep", "write", "replace", "replace_match", "insert", "undo_last_change"] },
 	{ id: "web", hint: "search, fetch and research", tools: ["web_search", "web_fetch", "web_research"] },
 	{ id: "memory", hint: "search history and manage durable memories", tools: ["ctx_search", "ctx_memory", "ctx_expand", "ctx_reduce", "ctx_note"] },
 	{ id: "subagent", hint: "delegate, fetch results or steer agents", tools: ["Agent", "get_subagent_result", "steer_subagent"] },
@@ -36,6 +36,8 @@ function groupOf(name: string) {
 
 // 原生间接工具不受 setActiveTools 的开关控制，MCP 仍由 /mcp 管理。
 function managed(tool: ToolInfo): boolean {
+	// 工作流按请求注入的返回通道，不是全局可选工具。
+	if (tool.sourceInfo.source === "sdk" && tool.name === "StructuredOutput") return false;
 	return tool.name !== LOADER && tool.sourceInfo.path !== "builtin:mcp" && !tool.name.startsWith("mcp__") &&
 		(tool.exposure === "direct" || tool.exposure === "model-only");
 }
@@ -111,11 +113,12 @@ export default function toolsExtension(pi: ExtensionAPI) {
 				names.push(tool.name);
 			}
 		}
-		if (names.some((name) => modes.get(name) === "deferred" || modes.get(name) === "codemode")) names.push(LOADER);
+		// 即使没有按需工具，也保留声明过滤器；没有可加载的组时它会隐藏自己。
+		names.push(LOADER);
 		pi.setActiveTools(names);
 	}
 
-	function restoreGlobalState(ctx: ExtensionContext): void {
+	function restoreGlobalState(ctx: ExtensionContext): boolean {
 		try {
 			const saved = loadGlobalState();
 			if (saved) {
@@ -129,9 +132,11 @@ export default function toolsExtension(pi: ExtensionAPI) {
 			const entry = ctx.sessionManager.getBranch().findLast((item) => item.type === "custom" && item.customType === "tools-loaded");
 			loaded = new Set(entry?.type === "custom" ? entry.data as string[] : []);
 			applyTools();
+			return true;
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			ctx.ui.notify(`无法读取全局工具配置：${message}`, "error");
+			return false;
 		}
 	}
 
@@ -154,9 +159,10 @@ export default function toolsExtension(pi: ExtensionAPI) {
 		description: "Reveal deferred tools for this branch.",
 		parameters: Type.Object({ group: Type.String({ description: "Group ID or exact deferred tool name" }) }),
 		prepareLoadout({ declared, callable }) {
-			const codemode = declared.find((tool) => tool.name === "codemode");
+			const codemode = declared.find((tool) => tool.name === "codemode" && !disabled.has(tool.name));
 			const scripts: string[] = [];
-			const hidden: string[] = [];
+			// Pi 在 turn_start 前已生成快照；过滤整段历史里被重新激活的声明。
+			const hidden = [...disabled];
 			const groups = new Set<string>();
 			for (const { name } of declared) {
 				const mode = modeFor(name, !!codemode);
@@ -206,7 +212,7 @@ export default function toolsExtension(pi: ExtensionAPI) {
 			}
 
 			// 每次打开面板都重新读取全局状态，以接收其他会话的修改。
-			restoreGlobalState(ctx);
+			if (!restoreGlobalState(ctx)) return;
 
 			await ctx.ui.custom((tui, theme, _kb, done) => {
 				const items: SettingItem[] = pi.getAllTools().filter(managed).map((tool) => ({
@@ -278,14 +284,18 @@ export default function toolsExtension(pi: ExtensionAPI) {
 	// 每个新建、恢复、派生或重载的会话都应用同一份全局选择。
 	pi.on("session_start", async (_event, ctx) => {
 		restoreGlobalState(ctx);
-		// 在各扩展初始化后注册，避免它们在发请求前自动恢复已禁用的工具。
-		pi.on("before_agent_start", () => {
-			const active = pi.getActiveTools();
-			if (active.some((name) => disabled.has(name))) {
-				pi.setActiveTools(active.filter((name) => !disabled.has(name)));
-			}
-		});
 	});
+
+	// pi-subagents 在扩展的 turn_end 之后重算工具范围。这里只移除禁用项，
+	// 不能用 applyTools() 把子代理自己排除的工具加回去。
+	function removeDisabled(): void {
+		const active = pi.getActiveTools();
+		if (active.some((name) => disabled.has(name))) {
+			pi.setActiveTools(active.filter((name) => !disabled.has(name)));
+		}
+	}
+	pi.on("before_agent_start", removeDisabled);
+	pi.on("turn_start", removeDisabled);
 
 	// 全局策略不随树导航回退，仅还原目标分支已展开的工具。
 	pi.on("session_tree", async (_event, ctx) => {
