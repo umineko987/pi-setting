@@ -1,5 +1,6 @@
 {
   "maxConcurrent": 10,
   "maxConcurrentNested": 2,
+  "toolDescriptionMode": "compact",
   "showModel": true
 }

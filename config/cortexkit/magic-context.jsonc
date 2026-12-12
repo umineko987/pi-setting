@@ -15,10 +15,10 @@
     }
   },
   "memory": {
-    "enabled": false,
-    "auto_promote": false,
+    "enabled": true,
+    "auto_promote": true,
     "auto_search": {
-      "enabled": false
+      "enabled": true
     },
     "git_commit_indexing": {
       "enabled": false
@@ -31,9 +31,6 @@
       "review-user-memories": { "schedule": "" },
       "promote-primers": { "schedule": "" }
     }
-  },
-  "prompt_surface": {
-    "guidance_override_path": "magic-context-compression-only.md"
   },
   "embedding": {
     "provider": "off"
